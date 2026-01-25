@@ -1,0 +1,22 @@
+# Build Artifacts
+obj/
+*.o
+*.exe
+stego_tool
+
+# Generated Output
+encrypted.bmp
+encrypted_contrast_map.bmp
+zoom_*.bmp
+
+# System
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Python Cache
+__pycache__/
+*.pyc
