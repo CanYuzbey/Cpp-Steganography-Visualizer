@@ -97,6 +97,21 @@ Done!
 .\stego_tool.exe --decrypt -i encrypted.bmp
 ```
 
+### 🖼️ Visual Demo
+
+Actual results from the tool:
+
+| Original Image | Encrypted Image | Contrast Map (Enhanced) |
+|:---:|:---:|:---:|
+| ![Original](docs/demo/original.bmp) | ![Encrypted](docs/demo/encrypted.bmp) | ![Contrast](docs/demo/contrast.bmp) |
+| *Clean Input* | *Contains "Confidential Blueprint"* | *Green pixels = Modified Bits* |
+
+> **Note**: The "Contrast Map" shows the LSB differences. The encrypted image looks identical to the naked eye.
+
+---
+
+### Scenario 3: Getting Help
+
 **System Output**:
 ```text
 [Info] Mode: Visual Steganography
