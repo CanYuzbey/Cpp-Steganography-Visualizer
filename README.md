@@ -1,10 +1,8 @@
-# Unstoppable Steganography Tool (C++17)
+# Steganography Visualizer (C++17)
 
-A professional, high-performance steganography tool designed to transparently hide secret text messages inside 24-bit BMP images.
-Unlike traditional tools that just modify data, this tool offers **Visual Steganography** capabilities, allowing you to see the hidden data using a difference map.
+A command-line tool that hides text messages in the least significant bits (LSB) of 24-bit BMP images and extracts them again.
+It also produces a difference map, so the embedded pattern can be inspected visually.
 
-![Status](https://img.shields.io/badge/Status-Production%20Ready-green)
-![Build](https://img.shields.io/badge/Build-Passing-brightgreen)
 ![C++](https://img.shields.io/badge/C++-17-blue)
 
 ## 🌟 Key Capabilities
@@ -20,7 +18,7 @@ We implemented a custom **3x5 Pixel Font**.
 - **Steganographic**: Minimizes the visual footprint on the image. 'Ink' pixels are marked deterministically (`LSB=1`), 'Paper' pixels (`LSB=0`).
 
 ### 3. Robust CLI Engine
-The tool features a professional argument parser:
+The tool includes a small argument parser:
 - Order-independent flags (`-i` before `-m` or vice versa).
 - Smart integrity checks (validates file existence, argument requirements).
 
