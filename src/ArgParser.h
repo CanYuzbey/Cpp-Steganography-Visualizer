@@ -84,7 +84,7 @@ public:
     }
 
     static void printUsage(const char* progName) {
-        std::cout << "Unstoppable Steganography Tool\n";
+        std::cout << "Steganography Visualizer\n";
         std::cout << "Usage:\n";
         std::cout << "  " << progName << " --input <file> --message \"<text>\"\n";
         std::cout << "  " << progName << " -i <file> -m \"<text>\"\n";
@@ -95,6 +95,7 @@ public:
         std::cout << "  -i, --input    Path to 24-bit BMP image\n";
         std::cout << "  -m, --message  Text to hide (surround with quotes)\n";
         std::cout << "  -d, --decrypt  Read hidden message from image\n";
+        std::cout << "  -p, --password Scramble the message with XOR (optional, not secure)\n";
         std::cout << "  -h, --help     Show this help message\n";
     }
 

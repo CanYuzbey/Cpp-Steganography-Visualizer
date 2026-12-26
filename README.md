@@ -3,24 +3,20 @@
 A command-line tool that hides text messages in the least significant bits (LSB) of 24-bit BMP images and extracts them again.
 It also produces a difference map, so the embedded pattern can be inspected visually.
 
-![C++](https://img.shields.io/badge/C++-17-blue)
 
-## 🌟 Key Capabilities
+## What it does
 
-### 1. Two-Way Communication (Encrypt & Decrypt)
-The tool is a full bidirectional system.
-- **Embed**: "Draws" your message into the Least Significant Bits (LSB) of the image's Green Channel.
-- **Extract**: Scans the image pixel-by-pixel to "read" the visual patterns and reconstruct the text.
+- **Embed**: draws the message into the least significant bits of the green channel, using a 3x5 pixel font. Ink pixels get `LSB=1`, paper pixels get `LSB=0`.
+- **Extract**: reads the same positions and matches each pattern against the font.
+- **Difference map**: marks every changed pixel in green on a black background.
 
-### 2. High-Efficiency "Tiny" Font
-We implemented a custom **3x5 Pixel Font**.
-- **Compact**: 60% compressed compared to standard text.
-- **Steganographic**: Minimizes the visual footprint on the image. 'Ink' pixels are marked deterministically (`LSB=1`), 'Paper' pixels (`LSB=0`).
+Flags can be given in any order. The tool checks that the input file exists and is a 24-bit BMP.
 
-### 3. Robust CLI Engine
-The tool includes a small argument parser:
-- Order-independent flags (`-i` before `-m` or vice versa).
-- Smart integrity checks (validates file existence, argument requirements).
+## Limits
+
+- Anyone with this tool can read a message that was embedded without a password.
+- The optional password applies a repeating-key XOR and Base64. This is an exercise, not secure encryption; do not use it to protect real secrets.
+- The tool does not warn you if the message is too long for the image; the part that does not fit is lost.
 
 ## 📐 System Architecture
 
@@ -41,19 +37,17 @@ graph TD
 
 ### LSB Injection Logic
 
-How we hide the letter 'A' (Binary `01000001`) into colorful pixels:
+Each letter is drawn as a 3x5 pattern. This is how one ink pixel and one paper pixel are stored:
 
 ```text
 Message Bit:  1 (Ink)          0 (Paper)
               |                |
 Image Pixel: [R, G, B]        [R, G, B]
 Before:      [55,100,20]      [55,101,20]
-              ^   ^  ^         ^   ^  ^
-Modify LSB:   No change        Set LSB=0
-              (Green=100)      (Green=100)
-              
-Visual Info:  Tiny change (+/- 1) => Invisible to Eye
-Data Info:    Can be read mathematically!
+Set LSB:      LSB=1            LSB=0
+After:       [55,101,20]      [55,100,20]
+
+The green value changes by at most 1.
 ```
 
 ---
@@ -108,7 +102,7 @@ Actual results from the tool:
 
 ---
 
-### Scenario 3: Getting Help
+### Output of Scenario 2
 
 **System Output**:
 ```text
@@ -123,7 +117,7 @@ HIDDEN MESSAGE FOUND:
 C0NFIDENTIAL DATA: 8492
 ========================================
 ```
-*(Note: due to the ultra-compact 3x5 font, the letter 'O' and digit '0' share the same glyph, so 'O' may be decoded as '0'. This is a harmless side-effect of high-compression steganography).*
+*(Note: due to the ultra-compact 3x5 font, the letter 'O' and digit '0' share the same glyph, so 'O' may be decoded as '0'. The decoded text can therefore differ from the original.)*
 
 ---
 
@@ -136,34 +130,32 @@ C0NFIDENTIAL DATA: 8492
 
 **System Output**:
 ```text
-Unstoppable Steganography Tool
+Steganography Visualizer
 Usage:
   stego_tool.exe --input <file> --message "<text>"
   stego_tool.exe -i <file> -m "<text>"
   stego_tool.exe --decrypt --input <file>
 
+Legacy Usage:
+  stego_tool.exe <file> "<text>"
+
 Options:
   -i, --input    Path to 24-bit BMP image
   -m, --message  Text to hide (surround with quotes)
   -d, --decrypt  Read hidden message from image
-  -p, --password Password for encryption (Optional)
+  -p, --password Scramble the message with XOR (optional, not secure)
   -h, --help     Show this help message
+```
 
 ---
 
-## 🔒 Security Features (New!)
+## Optional password
 
-To prevent unauthorized reading of your secrets, use the `--password` flag.
-- **Algorithm**: XOR Cipher + Base64 Encoding.
-- **Effect**: Without the correct password, the output will be scrambled "garbage" characters.
-- **Usage**:
-  ```powershell
-  # Encrypt
-  stego_tool.exe -i test.bmp -m "Secrets" -p "MyPass"
-  
-  # Decrypt
-  stego_tool.exe -d -i encrypted.bmp -p "MyPass"
-  ```
+`--password` scrambles the message with a repeating-key XOR and Base64 before it is embedded. It is not secure encryption (see Limits).
+
+```powershell
+stego_tool.exe -i test.bmp -m "Hello" -p "MyPass"
+stego_tool.exe -d -i encrypted.bmp -p "MyPass"
 ```
 
 ---
@@ -209,4 +201,4 @@ When you open `encrypted_contrast_map.bmp`, what you see is the **LSB Difference
 - Black Pixels: The original image and encrypted image are identical.
 - Green Pixels: The LSB was flipped to encode a part of your message.
 
-This tool does not merely "attach" text to the end of the file. It **visually tattoos** the text into the microscopic noise of the image data.
+The text is stored in the pixel data itself, not appended to the end of the file.
